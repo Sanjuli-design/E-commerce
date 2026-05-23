@@ -1,0 +1,121 @@
+{% extends 'shop/basic.html' %}
+
+{% block title %}
+Payment Status
+{% endblock %}
+
+
+
+{% block body %}
+
+<div class="container my-5">
+
+    <div class="row">
+
+        <div class="col-md-8 mx-auto">
+
+            <div class="card shadow p-4">
+
+                <h2 class="mb-4">
+
+                    Payment Status
+
+                </h2>
+
+
+
+                {% if response.RESPCODE == '01' %}
+
+                    <div class="alert alert-success">
+
+                        Your payment was successful.
+
+                    </div>
+
+                {% else %}
+
+                    <div class="alert alert-danger">
+
+                        Your payment failed.
+
+                    </div>
+
+                {% endif %}
+
+
+
+                <h5>
+
+                    Order Details
+                </h5>
+
+                <hr>
+
+
+
+                <p>
+
+                    <b>Order ID:</b>
+
+                    {{ response.ORDERID }}
+
+                </p>
+
+
+
+                <p>
+
+                    <b>Transaction ID:</b>
+
+                    {{ response.TXNID }}
+
+                </p>
+
+
+
+                <p>
+
+                    <b>Amount:</b>
+
+                    ₹{{ response.TXNAMOUNT }}
+
+                </p>
+
+
+
+                <p>
+
+                    <b>Status:</b>
+
+                    {{ response.STATUS }}
+
+                </p>
+
+
+
+                <p>
+
+                    <b>Response Message:</b>
+
+                    {{ response.RESPMSG }}
+
+                </p>
+
+
+
+                <a href="/shop/"
+                   class="btn btn-primary mt-3">
+
+                    Continue Shopping
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

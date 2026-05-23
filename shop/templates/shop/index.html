@@ -1,0 +1,469 @@
+{% extends 'shop/basic.html' %}
+
+{% block css %}
+
+<style>
+
+.carousel-item.active,
+.carousel-item-next,
+.carousel-item-prev{
+    display:flex;
+}
+
+.carousel-indicators .active{
+    background-color: blue;
+}
+
+.col-md-3 img{
+    width:100%;
+    height:300px;
+    object-fit:contain;
+}
+
+body .carousel-indicators li{
+    background-color:blue;
+}
+
+body .carousel-indicators{
+    bottom:0;
+}
+
+body .carousel-control-prev-icon,
+body .carousel-control-next-icon{
+    background-color:blue;
+}
+
+.carousel-control-prev,
+.carousel-control-next{
+    top:auto;
+    bottom:auto;
+}
+
+body .no-padding{
+    padding-left:0;
+    padding-right:0;
+}
+
+/* POPOVER STYLE */
+
+.popover{
+    max-width:350px;
+}
+
+.popover-header{
+    background:#007bff;
+    color:white;
+    font-weight:bold;
+}
+
+.popover-body{
+    max-height:300px;
+    overflow-y:auto;
+}
+
+</style>
+
+{% endblock %}
+
+
+
+{% block body %}
+
+{% load static %}
+
+<div class="container">
+
+{% for product, range, nslides in allprods %}
+
+<h3 class="my-4">{{product.0.category}}</h3>
+
+<div class="row">
+
+<div id="demo{{forloop.counter}}" 
+     class="col carousel slide my-3" 
+     data-ride="carousel">
+
+<!-- INDICATORS -->
+
+<ul class="carousel-indicators">
+
+<li data-target="#demo{{forloop.counter}}" 
+    data-slide-to="0" 
+    class="active">
+</li>
+
+{% for i in range %}
+
+<li data-target="#demo{{forloop.parentloop.counter}}" 
+    data-slide-to="{{i}}">
+</li>
+
+{% endfor %}
+
+</ul>
+
+
+
+<!-- SLIDES -->
+
+<div class="carousel-inner no-padding">
+
+<div class="carousel-item active">
+
+{% for i in product %}
+
+<div class="col-md-3">
+
+<div class="card align-items-center h-100">
+
+<img src="{{i.image.url}}" class="card-img-top">
+
+<div class="card-body">
+
+<h5 class="card-title" id="namepr{{i.product_id}}">
+    {{i.product_name}}
+</h5>
+
+<p class="card-text">
+    {{i.desc|slice:"0:60"}}...
+</p>
+<p class="card-text">
+
+    MRP: ₹
+    <span id="pricepr{{i.product_id}}">
+        {{i.price|floatformat:2}}
+    </span>
+
+</p>
+
+<span id="divpr{{i.product_id}}" class="divpr">
+
+<button id="pr{{i.product_id}}" 
+        class="btn btn-primary cart">
+
+    Add To Cart
+
+</button>
+
+</span>
+
+<a href="{% url 'prodView' i.product_id %}" 
+   class="btn btn-primary mt-2">
+
+    Quick View
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% if forloop.counter|divisibleby:4 and not forloop.last %}
+
+</div>
+<div class="carousel-item">
+
+{% endif %}
+
+{% endfor %}
+
+</div>
+
+</div>
+
+
+
+<!-- CONTROLS -->
+
+<a class="carousel-control-prev" 
+   href="#demo{{forloop.counter}}" 
+   data-slide="prev">
+
+<span class="carousel-control-prev-icon"></span>
+
+</a>
+
+<a class="carousel-control-next" 
+   href="#demo{{forloop.counter}}" 
+   data-slide="next">
+
+<span class="carousel-control-next-icon"></span>
+
+</a>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}
+
+
+
+
+
+{% block js %}
+
+<script>
+{% if msg|length != 0 %}
+alert("{{msg}}");
+window.location.href = "/";
+{% endif %}
+
+console.log("working");
+
+
+
+// =======================
+// CART INITIALIZE
+// =======================
+
+if(localStorage.getItem('cart') == null){
+
+    var cart = {};
+
+}
+else{
+
+    cart = JSON.parse(localStorage.getItem('cart'));
+
+    updateCart(cart);
+
+}
+
+
+
+// =======================
+// ADD TO CART
+// =======================
+
+$(document).on('click', '.cart', function(){
+
+    var idstr = this.id.toString();
+
+    var name = document.getElementById('name' + idstr).innerHTML.trim();
+    var price = document.getElementById('price' + idstr).innerHTML.trim();
+
+    if(cart[idstr] != undefined){
+
+        cart[idstr][0] = cart[idstr][0] + 1;
+
+    }
+    else{
+
+        cart[idstr] = [1, name,price];
+
+    }
+
+    updateCart(cart);
+    alert(name + " added to cart successfully!");
+
+});
+
+
+// =======================
+// PLUS BUTTON
+// =======================
+
+$(document).on("click", ".plus", function(){
+
+    a = this.id.slice(4);
+
+    cart[a][0] = cart[a][0] + 1;
+
+    updateCart(cart);
+
+});
+
+
+
+// =======================
+// MINUS BUTTON
+// =======================
+
+$(document).on("click", ".minus", function(){
+
+    a = this.id.slice(5);
+
+    cart[a][0] = cart[a][0] - 1;
+
+    if(cart[a][0] <= 0){
+
+        delete cart[a];
+
+        document.getElementById('div' + a).innerHTML = `
+
+        <button id="${a}" 
+                class="btn btn-primary cart">
+
+            Add To Cart
+
+        </button>`;
+
+    }
+
+    updateCart(cart);
+
+});
+
+
+
+// =======================
+// UPDATE CART
+// =======================
+
+function updateCart(cart){
+
+    var sum = 0;
+
+    for(var item in cart){
+
+        sum = sum + parseInt(cart[item][0]);
+
+        if(document.getElementById('div' + item)){
+
+            document.getElementById('div' + item).innerHTML = `
+
+            <button id="minus${item}" 
+                    class="btn btn-primary minus">
+
+                -
+
+            </button>
+
+            <span id="val${item}" class="mx-2">
+
+                ${cart[item][0]}
+
+            </span>
+
+            <button id="plus${item}" 
+                    class="btn btn-primary plus">
+
+                +
+
+            </button>`;
+
+        }
+
+    }
+
+    localStorage.setItem('cart', JSON.stringify(cart));
+
+    document.getElementById('cart').innerHTML = sum;
+
+    updatePopover(cart);
+
+}
+
+
+
+// =======================
+// POPOVER
+// =======================
+
+function updatePopover(cart){
+
+    var popStr = "";
+
+    popStr = popStr + "<h5>Your Shopping Cart</h5>";
+
+    var i = 1;
+
+    for(var item in cart){
+
+        popStr = popStr + `
+
+        <div class="border-bottom pb-2 mb-2">
+
+            <b>${i}.</b> 
+
+            ${cart[item][1]}
+
+            Qty : ${cart[item][0]}
+            Price : ₹${cart[item][2]}
+
+        </div>
+
+        `;
+
+        i++;
+
+    }
+
+    if(Object.keys(cart).length == 0){
+
+        popStr = "<h5>Cart is Empty</h5>";
+
+    }
+
+    popStr = popStr + `
+
+    <a href="/shop/checkout">
+
+        <button class="btn btn-success btn-sm">
+
+            Checkout
+
+        </button>
+
+    </a>
+
+    <button class="btn btn-danger btn-sm ml-2" 
+            onclick="clearCart()">
+
+        Clear Cart
+
+    </button>
+
+    `;
+
+    $('#popcart').attr('data-content', popStr);
+
+    $('#popcart').popover('dispose');
+
+    $('#popcart').popover({
+
+        html:true,
+        content: popStr,
+        placement:'bottom',
+        trigger:'click'
+
+    });
+
+}
+
+
+
+// =======================
+// CLEAR CART
+// =======================
+
+function clearCart(){
+
+    localStorage.clear();
+
+    cart = {};
+
+    localStorage.setItem('cart', JSON.stringify(cart));
+
+    location.reload();
+
+}
+
+
+
+// =======================
+// INITIAL POPOVER
+// =======================
+
+updatePopover(cart);
+
+</script>
+
+{% endblock %}

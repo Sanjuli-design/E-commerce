@@ -1,0 +1,371 @@
+{% extends 'shop/basic.html' %}
+
+{% block title %}
+{{product.product_name}} - My Awesome Cart
+{% endblock %}
+
+
+
+{% block body %}
+
+<div class="container my-4">
+
+    <div class="row">
+
+        <!-- PRODUCT IMAGE -->
+
+        <div class="col-md-4">
+
+            <div class="row">
+
+                <img src="/media/{{product.image}}"
+                     width="233px"
+                     height="300px">
+
+            </div>
+
+
+
+            <!-- BUTTONS -->
+
+            
+
+
+            <!-- CART BUTTON -->
+
+            <span id="divpr{{product.product_id}}">
+
+                <button id="pr{{product.product_id}}"
+                        class="btn btn-primary cart">
+
+                    Add To Cart
+
+                </button>
+
+            </span>
+
+        </div>
+
+
+
+        <!-- PRODUCT DETAILS -->
+
+        <div class="col-md-8">
+
+            <h5 id="namepr{{product.product_id}}">
+
+                {{product.product_name}}
+
+            </h5>
+
+            <p>
+
+                <b>
+
+                    MRP Rs
+
+                    <span id="pricepr{{product.product_id}}">
+
+                        {{product.price}}
+
+                    </span>
+
+                </b>
+
+            </p>
+
+            <p>
+
+                {{product.desc}}
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+
+
+{% block js %}
+
+<script>
+
+$(document).ready(function(){
+
+    console.log("working");
+
+
+
+    // =========================
+    // LOAD CART
+    // =========================
+
+    let cart = {};
+
+    if(localStorage.getItem('cart') != null){
+
+        cart = JSON.parse(localStorage.getItem('cart'));
+
+    }
+
+    updateCart(cart);
+
+
+
+
+    // =========================
+    // ADD TO CART
+    // =========================
+
+    $(document).on('click', '.cart', function(){
+
+        var idstr = this.id.toString();
+
+        var name = document.getElementById('name' + idstr)
+                            .innerHTML
+                            .trim();
+
+        var price = document.getElementById('price' + idstr)
+                             .innerHTML
+                             .trim();
+
+        if(cart[idstr] != undefined){
+
+            cart[idstr][0] = cart[idstr][0] + 1;
+
+        }
+        else{
+
+            cart[idstr] = [1, name, price];
+
+        }
+
+        updateCart(cart);
+
+       alert(name + " added to cart successfully!"); 
+
+    });
+
+
+
+
+
+
+
+
+    // =========================
+    // PLUS BUTTON
+    // =========================
+
+    $(document).on("click", ".plus", function(){
+
+        let a = this.id.slice(4);
+
+        cart[a][0] = cart[a][0] + 1;
+
+        updateCart(cart);
+
+    });
+
+
+
+
+    // =========================
+    // MINUS BUTTON
+    // =========================
+
+    $(document).on("click", ".minus", function(){
+
+        let a = this.id.slice(5);
+
+        cart[a][0] = cart[a][0] - 1;
+
+        if(cart[a][0] <= 0){
+
+            delete cart[a];
+
+            document.getElementById('div' + a).innerHTML = `
+
+            <button id="${a}"
+                    class="btn btn-primary cart">
+
+                Add To Cart
+
+            </button>
+
+            `;
+
+        }
+
+        updateCart(cart);
+
+    });
+
+
+
+
+    // =========================
+    // UPDATE CART
+    // =========================
+
+    function updateCart(cart){
+
+        let sum = 0;
+
+        for(let item in cart){
+
+            sum = sum + parseInt(cart[item][0]);
+
+            if(document.getElementById('div' + item)){
+
+                document.getElementById('div' + item).innerHTML = `
+
+                <button id="minus${item}"
+                        class="btn btn-primary minus">
+
+                    -
+
+                </button>
+
+                <span id="val${item}" class="mx-2">
+
+                    ${cart[item][0]}
+
+                </span>
+
+                <button id="plus${item}"
+                        class="btn btn-primary plus">
+
+                    +
+
+                </button>
+
+                `;
+
+            }
+
+        }
+
+        localStorage.setItem('cart', JSON.stringify(cart));
+
+        $('#cart').text(sum);
+
+        updatePopover(cart);
+
+    }
+
+
+
+
+    // =========================
+    // POPOVER
+    // =========================
+
+    function updatePopover(cart){
+
+        let popStr = "";
+
+        popStr = popStr + "<h5>Your Shopping Cart</h5>";
+
+        let i = 1;
+
+        for(let item in cart){
+
+            popStr = popStr + `
+
+            <div class="border-bottom pb-2 mb-2">
+
+                <b>${i}.</b>
+
+                ${cart[item][1]} <br>
+
+                Qty : ${cart[item][0]} <br>
+
+                Price : ₹${cart[item][2]}
+
+            </div>
+
+            `;
+
+            i++;
+
+        }
+
+        if(Object.keys(cart).length == 0){
+
+            popStr = "<h5>Cart is Empty</h5>";
+
+        }
+
+        popStr = popStr + `
+
+        <a href="/shop/checkout">
+
+            <button class="btn btn-success btn-sm">
+
+                Checkout
+
+            </button>
+
+        </a>
+
+        <button class="btn btn-danger btn-sm ml-2"
+                onclick="clearCart()">
+
+            Clear Cart
+
+        </button>
+
+        `;
+
+        $('#popcart').attr('data-content', popStr);
+
+        $('#popcart').popover('dispose');
+
+        $('#popcart').popover({
+
+            html:true,
+            content:popStr,
+            placement:'bottom',
+            trigger:'click'
+
+        });
+
+    }
+
+
+
+
+    // =========================
+    // CLEAR CART
+    // =========================
+
+    window.clearCart = function(){
+
+        localStorage.clear();
+
+        cart = {};
+
+        updateCart(cart);
+
+        location.reload();
+
+    }
+
+
+
+
+    // INITIALIZE POPOVER
+
+    updatePopover(cart);
+
+});
+
+</script>
+
+{% endblock %}

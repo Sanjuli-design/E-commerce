@@ -1,0 +1,78 @@
+* {
+    margin:0;
+    font-family:Arial;
+    border:border-box;
+}
+
+.navbar {
+    height:60px;
+    background-color:#0f1111;
+    color:white;
+    display:flex;
+    align-items:centre;
+}
+
+.nav-logo {
+    height:50px;
+    width:100px;
+}
+
+.logo {
+    background-image: url("amazon.logo.jpg");
+    background-size:cover;
+    height:50px;
+    width:100%;
+}
+
+.border{
+    border: 1.5px solid transparent;
+}
+
+.border:hover{
+    border:1.5px solid white;
+}
+
+.add-first{
+    color:#cccccc;
+    font-size:0.85rem;
+    margin-left:15px;
+}
+
+.add-sec{
+    color:#cccccc;
+    font-size:1rem;
+    margin-left:3px;
+}
+
+.add-icon{
+    display:flex;
+    align-items:centre;
+}
+
+.nav-search{
+    display:flex;
+    justify-content:space-evenly;
+    background-color:pink;
+    width:620px;
+    height:40px;
+    border-radius:3px;
+}
+
+.search-select{
+    background-color:#f3f3f3;
+    width:50px;
+    text-align:centre;
+    border-top-left-radius:4px;
+    border-bottom-left-radius:4px;
+    border:none;
+}
+
+.search-input{
+    width:100%;
+    font-size:1rem;
+    border:none;
+}
+
+.search-icon{}
+
+

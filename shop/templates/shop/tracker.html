@@ -1,0 +1,210 @@
+{% extends 'shop/basic.html' %}
+
+{% block title %}Tracker{% endblock %}
+
+{% block body %}
+
+<div class="container">
+
+    <div class="row">
+
+        <!-- TRACK FORM -->
+
+        <div class="col-md-12 my-4">
+
+            <h2>
+                Step-1 : My Awesome Cart Tracker - Track Your Order
+            </h2>
+
+            <form method="post"
+                  action="#"
+                  id="trackerform"
+                  class="row g-3">
+
+                {% csrf_token %}
+
+                <div class="col-md-6">
+
+                    <label for="email"
+                           class="form-label">
+
+                        Email
+
+                    </label>
+
+                    <input type="email"
+                           class="form-control"
+                           id="email"
+                           name="email">
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label for="OrderId"
+                           class="form-label">
+
+                        Order Id
+
+                    </label>
+
+                    <input type="text"
+                           class="form-control"
+                           id="OrderId"
+                           name="OrderId">
+
+                </div>
+
+                <div class="col-12">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        Track Order
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+
+        <!-- ORDER STATUS -->
+
+        <div class="col-md-12 my-4">
+
+            <h2>Your Order Status</h2>
+
+            <ul class="list-group"
+                id="items">
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+
+{% block js %}
+
+<script>
+
+$('#trackerform').submit(function(event){
+
+    event.preventDefault();
+
+    $('#items').empty();
+
+    var formData = {
+
+        'OrderId': $('#OrderId').val(),
+
+        'email': $('#email').val(),
+
+        'csrfmiddlewaretoken':
+        $('input[name=csrfmiddlewaretoken]').val()
+
+    };
+
+    $.ajax({
+
+        type: 'POST',
+
+        url: '/shop/tracker/',
+
+        data: formData,
+
+        encode: true,
+
+        success: function(data){
+
+            data = JSON.parse(data);
+
+            console.log(data);
+
+            if(data.status == "success"){
+
+                var updates = data.updates;
+
+                var itemsJson = JSON.parse(data.itemsJson);
+
+                $('#items').append(
+
+                    `<li class="list-group-item active">
+                        Your Order Contains
+                    </li>`
+
+                );
+
+                $.each(itemsJson, function(key, item){
+
+                    $('#items').append(
+
+                        `<li class="list-group-item">
+
+                            ${item[1]}
+                            Qty : ${item[0]}
+
+                        </li>`
+
+                    );
+
+                });
+
+                $('#items').append(
+
+                    `<li class="list-group-item active mt-3">
+                        Order Updates
+                    </li>`
+
+                );
+
+                $.each(updates, function(index, update){
+
+                    $('#items').append(
+
+                        `<li class="list-group-item">
+
+                            ${update.text}
+                            <br>
+                            ${update.time}
+
+                        </li>`
+
+                    );
+
+                });
+
+            }
+
+            else{
+
+                $('#items').append(
+
+                    `<li class="list-group-item">
+
+                        No such order found
+
+                    </li>`
+
+                );
+
+            }
+
+        }
+
+    });
+
+});
+
+</script>
+
+{% endblock %}
